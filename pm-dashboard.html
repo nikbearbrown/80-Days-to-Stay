@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>80 Days to Stay — PM Dashboard</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --border: #d1d5db;
+    --accent: #4f46e5;
+    --accent-dim: #e0e7ff;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --red: #dc2626;
+    --text: #111827;
+    --muted: #6b7280;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'SF Pro Text', -apple-system, sans-serif; font-size: 14px; min-height: 100vh; }
+
+  header { border-bottom: 1px solid var(--border); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .week-label { font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--border); padding: 6px 14px; border-radius: 6px; }
+
+  .top-bar { padding: 20px 32px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .week-nav { display: flex; align-items: center; gap: 10px; }
+  .week-nav button { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .week-nav button:hover { border-color: var(--accent); }
+  #week-display { font-size: 13px; font-weight: 500; min-width: 180px; text-align: center; }
+
+  .actions { display: flex; gap: 8px; }
+  .btn { padding: 7px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; border: none; font-weight: 500; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-export { background: #18181b; border: 1px solid var(--border); color: var(--muted); }
+  .btn-export:hover { color: var(--text); border-color: var(--accent); }
+
+  .summary-row { padding: 0 32px 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 20px; min-width: 140px; }
+  .stat-card .num { font-size: 26px; font-weight: 700; line-height: 1; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-card.green .num { color: var(--green); }
+  .stat-card.yellow .num { color: var(--yellow); }
+  .stat-card.red .num { color: var(--red); }
+
+  .groups { padding: 0 32px 32px; display: flex; flex-direction: column; gap: 28px; }
+  .group-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+
+  .contributor-grid { display: flex; flex-direction: column; gap: 8px; }
+  .contributor-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .contributor-card.expanded { border-color: var(--accent); }
+
+  .card-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .card-header:hover { background: rgba(99,102,241,0.04); }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .card-meta { flex: 1; }
+  .card-name { font-size: 14px; font-weight: 600; }
+  .card-project { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.yellow { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+  .status-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .status-dot.grey { background: var(--muted); }
+  .checklist-mini { display: flex; gap: 6px; align-items: center; }
+  .check-pill { font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .check-pill.done { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.07); }
+  .expand-icon { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .contributor-card.expanded .expand-icon { transform: rotate(180deg); }
+
+  .card-body { padding: 0 18px 18px; display: none; border-top: 1px solid var(--border); }
+  .contributor-card.expanded .card-body { display: block; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .field textarea, .field input[type="text"], .field input[type="url"] {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    resize: vertical; min-height: 60px; transition: border-color 0.15s;
+  }
+  .field input[type="text"], .field input[type="url"] { min-height: unset; resize: none; }
+  .field textarea:focus, .field input:focus { outline: none; border-color: var(--accent); }
+  .field textarea::placeholder, .field input::placeholder { color: var(--muted); }
+
+  .toggle-row { display: flex; gap: 16px; margin-top: 2px; align-items: center; flex-wrap: wrap; }
+  .toggle-item { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+  .toggle-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+  .status-select { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+  .status-select:focus { outline: none; border-color: var(--accent); }
+
+  .card-actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
+
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; width: 480px; max-width: 95vw; }
+  .modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+  .modal .fields { grid-template-columns: 1fr; }
+  .modal .modal-actions { margin-top: 20px; display: flex; justify-content: flex-end; gap: 8px; }
+
+  #report-modal .report-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-family: 'SF Mono', monospace; font-size: 12px; white-space: pre-wrap; max-height: 60vh; overflow-y: auto; color: var(--text); line-height: 1.6; }
+  #report-modal .copy-btn { margin-top: 12px; }
+
+  .empty-state { text-align: center; padding: 40px; color: var(--muted); font-size: 13px; }
+
+  ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>80 Days to Stay <span>/ PM Dashboard</span></h1>
+  <div class="week-label" id="header-week"></div>
+</header>
+
+<div class="top-bar">
+  <div class="week-nav">
+    <button onclick="shiftWeek(-1)">← Prev</button>
+    <div id="week-display"></div>
+    <button onclick="shiftWeek(1)">Next →</button>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" onclick="openAddModal()">+ Add Contributor</button>
+    <button class="btn btn-export" onclick="generateReport()">Export Report</button>
+    <button class="btn btn-primary" onclick="sendUpdateRequest()">Copy Monday Request</button>
+  </div>
+</div>
+
+<div class="summary-row" id="summary-row"></div>
+
+<div class="groups" id="groups-container"></div>
+
+<!-- Add Contributor Modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h2>Add Contributor</h2>
+    <div class="fields">
+      <div class="field full"><label>Full Name</label><input type="text" id="new-name" placeholder="e.g. Sanjana Alapati"></div>
+      <div class="field full"><label>Project</label><input type="text" id="new-project" placeholder="e.g. Reallocation Engine / Job Liveness"></div>
+      <div class="field full">
+        <label>Group</label>
+        <select class="status-select" id="new-group" style="width:100%">
+          <option value="Jobs">Jobs</option>
+          <option value="Agents">Agents</option>
+        </select>
+      </div>
+      <div class="field full"><label>Email</label><input type="text" id="new-email" placeholder="email@example.com"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addContributor()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-overlay" id="report-modal">
+  <div class="modal" style="width:640px">
+    <h2>PM Weekly Report — Week of <span id="report-week-label"></span></h2>
+    <div class="report-box" id="report-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeReportModal()">Close</button>
+      <button class="btn btn-primary copy-btn" onclick="copyReport()">Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#06b6d4','#f97316','#84cc16'];
+
+const SEED = {
+  "2026-11-16": {
+    0: {
+      shipped: "PM Weekly Report sent to Nik (Nov 17, late). Contributor Update Request sent to full team (Nov 17). Replied to Mohan — call Thu Nov 19 2–2:20 PM EST. Endorsed Asavari renewal + held her to Nov 20 remediation. Replied to Sanjana weekly update. Fellows folder PR #409 submitted to humanitarians-youtube.",
+      didntWork: "0 Brutalist videos posted (scripts written, not recorded). PM report 4 days late. Fellows folder was in wrong repo — PR submitted to fix. Hours not documented. Renewal due Mon Nov 23 — not yet drafted.",
+      nextFocus: "URGENT: Record + post 2 Brutalist videos this weekend. Document hours. Draft renewal report (Markdown). Send renewal email Mon Nov 23. Mohan call Thu 2 PM. Compile compliance tracker Thu. PM report Fri.",
+      blockers: "PR #409 needs to merge before renewal Markdown can be linked. Videos must be recorded before renewal can be submitted.",
+      videoPosted: false, videoLink: '',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/humanitarians-youtube/pull/409',
+      status: 'red'
+    },
+    1: {
+      shipped: "PR #93 open on the-reallocation-engine: liveness-factor mapping, attach-liveness bridge, tests, documentation, run log. 2 Brutalist video topics done (Job Liveness + AI Jobs Reliable Data), each with full + short versions. Frictional log filed.",
+      didntWork: "Repo contribution/setup issues. Video QC problems (timing, caption visibility, incorrect attribution) — all corrected before submission.",
+      nextFocus: "Address PR #93 review feedback. Continue Jobs/Reallocation Engine work. Continue AI Jobs collaboration around data reliability and product experience.",
+      blockers: "Waiting on PR #93 review/merge.",
+      videoPosted: true, videoLink: 'https://github.com/nikbearbrown/the-reallocation-engine/pull/93',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/the-reallocation-engine/pull/93',
+      status: 'green'
+    },
+    2: {
+      shipped: "Call with Tanmay complete Thu Nov 19 2 PM. Project Ledger live at humanitarians.ai/ledger. 182 hours logged over 7 weeks (avg 26 hrs/week — above requirement). 7 Brutalist videos on Drive. Fellows folder correctly set up in nikbearbrown/humanitarians-youtube. Agreement 11/01/2026–01/31/2027.",
+      didntWork: "No weekly update sent Wed EOD (first week on new cadence). Video links not shared publicly — videos exist in Drive but no open URLs. README.md in fellows folder lists PM as Nina Harris (pre-Nov 10 entry) — needs update to Tanmay Sangam.",
+      nextFocus: "Send weekly Wed EOD update going forward. Share public video links. Update README PM field to Tanmay Sangam. Confirm Project Ledger next deliverables with Nik.",
+      blockers: "PM listing in fellows README needs to be corrected. Drive video links need to be made shareable.",
+      videoPosted: false, videoLink: '',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/humanitarians-youtube/tree/main/fellows/mohan-t',
+      status: 'yellow'
+    },
+    3: {
+      shipped: "Assigned by Nik to collaborate with Sanjana Alapati on AI Jobs platform. Reviewing platform, discussing analytics and product ideas.",
+      didntWork: "Awaiting Wed EOD update request reply — no update yet this week.",
+      nextFocus: "Define analytics scope with Sanjana. First concrete deliverable TBD after alignment.",
+      blockers: "Scope needs to be defined with Sanjana.",
+      videoPosted: false, videoLink: '',
+      frictionalLog: false,
+      codePushed: false, codeLink: '',
+      status: 'yellow'
+    },
+    4: {
+      shipped: "Updated gateway pricing logic to distinguish missing prices from explicitly unpriced models. Added validation for incomplete entries, updated pricing tests, saved Nov 17 replay results, updated FINDINGS.md and RUN_LOG.md. 238 tests passing.",
+      didntWork: "Named model in contradiction-detection recipe remains unpriced in the gateway. Offline replay identified 11 routable requests asking for 2,000 output tokens against policy limit of 512. Actual output requirements unverified — no live calls made.",
+      nextFocus: "Agree on a supported priced model with recipe owner. Prepare gateway-backed integration. Validate a real contradiction review. Adjust token budget based on actual requirements.",
+      blockers: "None — model pricing issue is now a known next step, not a hard blocker.",
+      videoPosted: true, videoLink: '',
+      frictionalLog: true,
+      codePushed: true, codeLink: '',
+      status: 'green'
+    },
+    5: {
+      shipped: "Acknowledged compliance gap to Nik (no weekly reports since Oct 31). Committed to full remediation by Fri Nov 20: all videos uploaded with open links, dated frictional log entries for every week since Oct 31 (labeled late), Markdown status report with actual hours per week. Confirmed reports to Tanmay on Agents (Nik: 'Durga on Agents' Nov 18).",
+      didntWork: "No weekly reports filed since Oct 31 — gap of 3 weeks. Videos made but not uploaded. Transition off SEC agent not documented in frictional log.",
+      nextFocus: "Complete all remediation by Fri Nov 20. From this week: 2 videos + frictional log + hours filed every week. Transition SEC agent work and explore next project.",
+      blockers: "Renewal still pending Nik approval. Remediation must be complete before renewal can proceed.",
+      videoPosted: false, videoLink: 'https://drive.google.com/drive/folders/1uIFUKAMFJr0JWP6Fy_bIu_0sWwkZ2FGE',
+      frictionalLog: false,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/mycroft/tree/feature/sec-filings-metrics-agent',
+      status: 'red'
+    }
+  },
+  "2026-11-23": {
+    0: {
+      shipped: "Renewal email sent Nov 23 — approved by Nik same day ('This is fine.'). 2 Brutalist videos built + posted: ATS Explainer (STEM) + PM Week 2 Progress Update. PR #10 (email scraper) + PR #11 (Ashby scraper) opened to nikbearbrown/80-Days-to-Stay. PR #409 fellows folder bumped with comment. Replied to Anjana Nambiar + Uday Sonawane — both added to tracker.",
+      didntWork: "Video 2 SharePoint link may require Northeastern login — public access unconfirmed. PR #409 still pending merge by Nik. Frictional log for Nov 16–22 not yet written.",
+      nextFocus: "Confirm Video 2 public access. Write frictional log for Nov 16–22. Start SmartRecruiters scraper. Build slides.html for Dec 1 deadline. Maintain 2 videos/week going forward.",
+      blockers: "PR #409 merge depends on Nik.",
+      videoPosted: true, videoLink: 'https://northeastern-my.sharepoint.com/:v:/r/personal/sangam_d_northeastern_edu/Documents/Humanatarians/Video%201%20-%20Why%20ATS%20Auto-Rejects%20International%20Students.mp4?d=w684c49553eb846d39fc84e2c3c4b236e&csf=1&web=1&e=YA96FU',
+      frictionalLog: false,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/80-Days-to-Stay/pull/10',
+      status: 'green'
+    },
+    6: {
+      shipped: "Weekly updates sent consistently since Nov 13 — ECIS System: Multi-horizon forecasting with Temporal Fusion Transformer, Time-to-revision modeling, Topic tracking with BERTopic, Multi-step agent reasoning with cited steps.",
+      didntWork: "Had no PM assigned — was emailing into void. No confirmation of receipt until Nov 23.",
+      nextFocus: "Continue ECIS System development. Wednesday EOD updates to Tanmay going forward.",
+      blockers: "None reported.",
+      videoPosted: false, videoLink: '',
+      frictionalLog: false,
+      codePushed: true, codeLink: '',
+      status: 'yellow'
+    },
+    8: {
+      shipped: "Introduced as new report Nov 24. Renewal submitted Dec 1–Feb 20 2027, CC'd Tanmay Sangam as PM. 24 films in 12 weeks (48 cuts total — long + Short each week). 9 merged PRs to nikbearbrown/mycroft across 4 recipes. 313.7 hrs documented. Financial services case studies: Zurich, Capital One, Lloyds, Mastercard. Renewal report on GitHub.",
+      didntWork: "Frictional logs missing for Weeks 21–23 (requirement arrived later). Connecting as new PM report late — following Nik's Nov 10 announcement.",
+      nextFocus: "What-If Simulation Agent quality check by Dec 11. Ingest step by Dec 18. Portfolio Dashboard recipe steps Jan–Feb 2027.",
+      blockers: "None — outstanding issues: none.",
+      videoPosted: true, videoLink: 'https://github.com/nikbearbrown/humanitarians-youtube/blob/main/fellows/tanmay-k/renewal-document/2026-11-23-renewal-request.md',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/mycroft/pull/94',
+      status: 'green'
+    },
+    7: {
+      shipped: "26 fellows folder entries since August — most consistent contributor on the team. 2 videos/week every week. Frictional logs filed. PR #417 merged Nov 19. Latest: Weekly Report Nov 16–20 (Drive + GitHub links submitted).",
+      didntWork: "Had no PM loop — was reporting to Sanjana Rao, not a designated PM.",
+      nextFocus: "Wednesday EOD updates to Tanmay going forward. Continue current Mycroft work.",
+      blockers: "None reported.",
+      videoPosted: true, videoLink: 'https://drive.google.com/drive/folders/14i25NeoMoh7Swm3zZbByei6huq0CWfN0',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/humanitarians-youtube/pull/417',
+      status: 'green'
+    }
+  },
+  "2026-11-09": {
+    0: {
+      shipped: "Accepted PM role for Jobs & Agents groups (announced org-wide by Nik Nov 10). Established weekly cadence: Mon intake / Wed EOD / Thu compile / Fri report. Reviewed Simba Chinombe's 15-sprint Mycroft tracker — 11/15 done, 'always cheap' routing policy live at 31% savings. Coordinated with Sanjana Alapati (Jobs Liveness PR pending merge, Abisha joining as platform collaborator). Built PM tracking dashboard. Endorsed Asavari Shejwal renewal (Nov 14) — first renewal sign-off as PM. Created fellows folder in repo: fellows/tanmay-s/ with 3 dated work folders + frictional logs.",
+      didntWork: "Mohan (technical, Jobs) has not reached out despite Nina confirming he'd join. Build-to-Apply scope unconfirmed by Nik. Came into the role without a handover — had to piece together contributor status from individual introductions. Asavari had no PM for 4 weeks — gap only surfaced when her renewal came in.",
+      nextFocus: "Send Contributor Update Request to full team (Monday). Get Mohan's contact and loop him in. Post two Brutalist videos by Sunday. Send formal PM weekly report to Nik (Monday, was due Friday).",
+      blockers: "Mohan's contact — waiting on Nina. Nik reply on Build-to-Apply scope.",
+      videoPosted: false, videoLink: '',
+      frictionalLog: true,
+      codePushed: true, codeLink: 'https://github.com/TanmaySangam18/80-Days-to-Stay/tree/main/fellows/tanmay-s',
+      status: 'green'
+    },
+    5: {
+      shipped: "SEC Filings Financial Metrics Agent (secfma package): deterministic pipeline extracting standardized financial metrics from SEC EDGAR filings. No LLM in critical path — all numbers reproducible and auditable. 46/46 metrics matching within 0.5% across 10-company golden set. Recipe at SPECIFIED v0.2.0 moving to VERIFIED. 9 Brutalist videos (3 on SEC agent, 6 STEM/AI: RAG, evaluating AI correctness, 512-token blind spot, deterministic vs probabilistic AI, embeddings, end-to-end pipeline). PR open: feature/sec-filings-metrics-agent.",
+      didntWork: "Had no PM for 4 weeks after Shradha Katte left — submitted renewal without a PM to endorse. Had to escalate directly to Nik.",
+      nextFocus: "Move recipe from SPECIFIED to VERIFIED. Expand golden set beyond 10 companies.",
+      blockers: "None — renewal approved Nov 14 by new PM (Tanmay Sangam).",
+      videoPosted: true, videoLink: 'https://drive.google.com/drive/folders/1uIFUKAMFJr0JWP6Fy_bIu_0sWwkZ2FGE',
+      frictionalLog: false,
+      codePushed: true, codeLink: 'https://github.com/nikbearbrown/mycroft/tree/feature/sec-filings-metrics-agent',
+      status: 'green'
+    }
+  }
+};
+
+let state = JSON.parse(localStorage.getItem('pm-dashboard-v4') || 'null') || {
+  weekOffset: 0,
+  contributors: [
+    { id: 0, name: 'Tanmay Sangam', project: 'PM — Jobs & Agents Groups', group: 'PM', email: 'sangam.d@northeastern.edu', color: COLORS[6] },
+    { id: 1, name: 'Sanjana Alapati', project: 'Reallocation Engine / Job Liveness', group: 'Jobs', email: 'sanjanaalapati02@gmail.com', color: COLORS[0] },
+    { id: 2, name: 'Mohan Krishna Thiriveedhi', project: 'Agents — Project Ledger', group: 'Agents', email: 'mohankrishnathiriveedhi27@gmail.com', color: COLORS[1] },
+    { id: 3, name: 'Abisha', project: 'AI Jobs Platform / Analytics', group: 'Jobs', email: '', color: COLORS[2] },
+    { id: 4, name: 'Simba Chinombe', project: 'Mycroft — Adaptive Model Routing', group: 'Agents', email: '', color: COLORS[3] },
+    { id: 5, name: 'Asavari Shejwal', project: 'Mycroft — SEC Filings Financial Metrics Agent', group: 'Agents', email: 'shejwal.a@northeastern.edu', color: COLORS[4] },
+    { id: 6, name: 'Anjana Nambiar', project: 'Mycroft — ECIS System', group: 'Agents', email: 'anjanasasinambiar@gmail.com', color: COLORS[7] },
+    { id: 7, name: 'Uday Sonawane', project: 'Mycroft — Adaptive Learning', group: 'Agents', email: '', color: COLORS[5] },
+    { id: 8, name: 'Tanmay Vivek Kulkarni', project: 'Mycroft — Financial Services Recipes', group: 'Agents', email: '', color: COLORS[0] },
+  ],
+  weeks: {}
+};
+
+// Inject seed data for any week/contributor not yet set
+Object.entries(SEED).forEach(([wk, wkData]) => {
+  if (!state.weeks[wk]) state.weeks[wk] = {};
+  Object.entries(wkData).forEach(([cId, cData]) => {
+    if (!state.weeks[wk][cId]) state.weeks[wk][cId] = cData;
+  });
+});
+
+function weekKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay() + 1 + offset * 7);
+  return d.toISOString().slice(0,10);
+}
+
+function weekLabel(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay() + 1 + offset * 7);
+  const end = new Date(d); end.setDate(d.getDate() + 4);
+  const fmt = (x) => x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `Week of ${fmt(d)} – ${fmt(end)}`;
+}
+
+function getWeekData(contributorId) {
+  const key = weekKey(state.weekOffset);
+  if (!state.weeks[key]) state.weeks[key] = {};
+  if (!state.weeks[key][contributorId]) state.weeks[key][contributorId] = {
+    shipped: '', didntWork: '', nextFocus: '', blockers: '',
+    videoPosted: false, videoLink: '', frictionalLog: false,
+    codePushed: false, codeLink: '', status: 'grey'
+  };
+  return state.weeks[key][contributorId];
+}
+
+function save() { localStorage.setItem('pm-dashboard-v4', JSON.stringify(state)); }
+
+function shiftWeek(dir) { state.weekOffset += dir; save(); render(); }
+
+function initials(name) { return name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase(); }
+
+function renderSummary() {
+  const contributors = state.contributors;
+  const key = weekKey(state.weekOffset);
+  const weekData = state.weeks[key] || {};
+  let reported = 0, blocked = 0, noUpdate = 0;
+  contributors.forEach(c => {
+    const d = weekData[c.id];
+    if (!d || (!d.shipped && !d.nextFocus)) { noUpdate++; return; }
+    if (d.status === 'red' || d.blockers) blocked++;
+    if (d.shipped) reported++;
+  });
+  const el = document.getElementById('summary-row');
+  el.innerHTML = `
+    <div class="stat-card"><div class="num">${contributors.length}</div><div class="lbl">Contributors</div></div>
+    <div class="stat-card green"><div class="num">${reported}</div><div class="lbl">Reported</div></div>
+    <div class="stat-card yellow"><div class="num">${blocked}</div><div class="lbl">Blocked</div></div>
+    <div class="stat-card red"><div class="num">${noUpdate}</div><div class="lbl">No Update</div></div>
+  `;
+}
+
+function renderGroups() {
+  const container = document.getElementById('groups-container');
+  const groups = ['PM', 'Jobs', 'Agents'];
+  container.innerHTML = '';
+  groups.forEach(group => {
+    const members = state.contributors.filter(c => c.group === group);
+    const section = document.createElement('div');
+    section.innerHTML = `<div class="group-label">${group} Group</div><div class="contributor-grid" id="grid-${group}"></div>`;
+    container.appendChild(section);
+    const grid = section.querySelector(`#grid-${group}`);
+    if (!members.length) {
+      grid.innerHTML = `<div class="empty-state">No contributors in ${group} group yet.</div>`;
+    } else {
+      members.forEach(c => grid.appendChild(buildCard(c)));
+    }
+  });
+}
+
+function buildCard(contributor) {
+  const d = getWeekData(contributor.id);
+  const card = document.createElement('div');
+  card.className = 'contributor-card';
+  card.id = `card-${contributor.id}`;
+
+  const checks = [
+    { label: 'Shipped', done: !!d.shipped },
+    { label: 'Videos', done: d.videoPosted },
+    { label: 'Log', done: d.frictionalLog },
+    { label: 'Code', done: d.codePushed },
+  ];
+
+  card.innerHTML = `
+    <div class="card-header" onclick="toggleCard(${contributor.id})">
+      <div class="avatar" style="background:${contributor.color}22;color:${contributor.color}">${initials(contributor.name)}</div>
+      <div class="card-meta">
+        <div class="card-name">${contributor.name}</div>
+        <div class="card-project">${contributor.project}</div>
+      </div>
+      <div class="checklist-mini">
+        ${checks.map(ch => `<span class="check-pill ${ch.done ? 'done' : ''}">${ch.label}</span>`).join('')}
+      </div>
+      <div class="status-dot ${d.status}" style="margin-left:12px"></div>
+      <div class="expand-icon" style="margin-left:8px">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="fields">
+        <div class="field full">
+          <label>What shipped this week</label>
+          <textarea placeholder="Specific outputs — PRs, commits, scripts, docs..." data-field="shipped" oninput="updateField(${contributor.id},'shipped',this.value)">${d.shipped}</textarea>
+        </div>
+        <div class="field">
+          <label>What didn't work</label>
+          <textarea placeholder="Honest account..." data-field="didntWork" oninput="updateField(${contributor.id},'didntWork',this.value)">${d.didntWork}</textarea>
+        </div>
+        <div class="field">
+          <label>Next week focus</label>
+          <textarea placeholder="1-2 priorities..." data-field="nextFocus" oninput="updateField(${contributor.id},'nextFocus',this.value)">${d.nextFocus}</textarea>
+        </div>
+        <div class="field full">
+          <label>Blockers</label>
+          <textarea placeholder="Anything you need from Tanmay or Nik..." style="min-height:48px" data-field="blockers" oninput="updateField(${contributor.id},'blockers',this.value)">${d.blockers}</textarea>
+        </div>
+        <div class="field full">
+          <label>Deliverable Checklist</label>
+          <div class="toggle-row">
+            <label class="toggle-item"><input type="checkbox" ${d.videoPosted?'checked':''} onchange="updateField(${contributor.id},'videoPosted',this.checked)"> Brutalist videos posted</label>
+            <label class="toggle-item"><input type="checkbox" ${d.frictionalLog?'checked':''} onchange="updateField(${contributor.id},'frictionalLog',this.checked)"> Frictional log posted</label>
+            <label class="toggle-item"><input type="checkbox" ${d.codePushed?'checked':''} onchange="updateField(${contributor.id},'codePushed',this.checked)"> Code pushed to repo</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>Video links</label>
+          <input type="url" placeholder="https://..." value="${d.videoLink}" oninput="updateField(${contributor.id},'videoLink',this.value)">
+        </div>
+        <div class="field">
+          <label>Code / PR link</label>
+          <input type="url" placeholder="https://github.com/..." value="${d.codeLink}" oninput="updateField(${contributor.id},'codeLink',this.value)">
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select class="status-select" onchange="updateField(${contributor.id},'status',this.value)">
+            <option value="green" ${d.status==='green'?'selected':''}>🟢 On Track</option>
+            <option value="yellow" ${d.status==='yellow'?'selected':''}>🟡 At Risk</option>
+            <option value="red" ${d.status==='red'?'selected':''}>🔴 Blocked</option>
+            <option value="grey" ${d.status==='grey'?'selected':''}>⚪ No Update</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-ghost" style="color:var(--red);font-size:12px" onclick="removeContributor(${contributor.id})">Remove</button>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById(`card-${id}`);
+  card.classList.toggle('expanded');
+}
+
+function updateField(id, field, value) {
+  const d = getWeekData(id);
+  d[field] = value;
+  save();
+  renderSummary();
+  // refresh pill row without full re-render
+  const card = document.getElementById(`card-${id}`);
+  if (!card) return;
+  const pills = card.querySelectorAll('.check-pill');
+  const checks = [!!d.shipped, d.videoPosted, d.frictionalLog, d.codePushed];
+  pills.forEach((p, i) => { p.classList.toggle('done', checks[i]); });
+  const dot = card.querySelector('.status-dot');
+  dot.className = `status-dot ${d.status}`;
+}
+
+function openAddModal() { document.getElementById('add-modal').classList.add('open'); }
+function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); ['new-name','new-project','new-email'].forEach(id => document.getElementById(id).value = ''); }
+
+function addContributor() {
+  const name = document.getElementById('new-name').value.trim();
+  const project = document.getElementById('new-project').value.trim();
+  const group = document.getElementById('new-group').value;
+  const email = document.getElementById('new-email').value.trim();
+  if (!name || !project) return;
+  const id = Date.now();
+  const color = COLORS[state.contributors.length % COLORS.length];
+  state.contributors.push({ id, name, project, group, email, color });
+  save(); closeAddModal(); render();
+}
+
+function removeContributor(id) {
+  if (!confirm('Remove this contributor?')) return;
+  state.contributors = state.contributors.filter(c => c.id !== id);
+  save(); render();
+}
+
+function generateReport() {
+  const key = weekKey(state.weekOffset);
+  const label = weekLabel(state.weekOffset);
+  document.getElementById('report-week-label').textContent = label;
+
+  let lines = [];
+  lines.push(`PM WEEKLY REPORT — JOBS & AGENTS`);
+  lines.push(`${label}`);
+  lines.push(`From: Tanmay Sangam (PM, Jobs & Agents Groups)`);
+  lines.push(`To: Nik Bear Brown`);
+  lines.push('');
+  lines.push('═══════════════════════════════════════');
+  lines.push('TEAM STATUS');
+  lines.push('═══════════════════════════════════════');
+
+  ['Jobs', 'Agents'].forEach(group => {
+    const members = state.contributors.filter(c => c.group === group);
+    if (!members.length) return;
+    lines.push('');
+    lines.push(`[ ${group.toUpperCase()} GROUP ]`);
+    members.forEach(c => {
+      const d = getWeekData(c.id);
+      const statusMap = { green: '🟢', yellow: '🟡', red: '🔴', grey: '⚪' };
+      lines.push('');
+      lines.push(`${statusMap[d.status] || '⚪'} ${c.name} — ${c.project}`);
+      lines.push(`  Shipped   : ${d.shipped || '—'}`);
+      if (d.didntWork) lines.push(`  Challenges: ${d.didntWork}`);
+      lines.push(`  Next week : ${d.nextFocus || '—'}`);
+      if (d.blockers) lines.push(`  BLOCKER   : ${d.blockers}`);
+      const checks = [];
+      if (d.videoPosted) checks.push('Videos ✓');
+      if (d.frictionalLog) checks.push('Frictional log ✓');
+      if (d.codePushed) checks.push('Code pushed ✓');
+      if (checks.length) lines.push(`  Completed : ${checks.join(' | ')}`);
+      if (d.codeLink) lines.push(`  PR/Code   : ${d.codeLink}`);
+    });
+  });
+
+  const me = getWeekData(0);
+  lines.push('');
+  lines.push('═══════════════════════════════════════');
+  lines.push('MY WORK THIS WEEK (Tanmay Sangam, PM)');
+  lines.push('═══════════════════════════════════════');
+  lines.push(me.shipped || '—');
+  if (me.didntWork) { lines.push(''); lines.push('What didn\'t work:'); lines.push(me.didntWork); }
+  lines.push('');
+  lines.push('BLOCKERS THAT NEED YOU (Nik)');
+  lines.push(me.blockers || '—');
+  lines.push('');
+  lines.push('NEXT WEEK FOCUS');
+  lines.push(me.nextFocus || '—');
+
+  document.getElementById('report-content').textContent = lines.join('\n');
+  document.getElementById('report-modal').classList.add('open');
+}
+
+function closeReportModal() { document.getElementById('report-modal').classList.remove('open'); }
+
+function copyReport() {
+  navigator.clipboard.writeText(document.getElementById('report-content').textContent)
+    .then(() => { const btn = document.querySelector('#report-modal .copy-btn'); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy to Clipboard', 2000); });
+}
+
+function sendUpdateRequest() {
+  const label = weekLabel(state.weekOffset);
+  const text = `Subject: Weekly Update — Jobs/Agents Team [${label}]
+
+Hi team,
+
+Please reply by Wednesday EOD with:
+1. What I shipped this week (specific outputs — PRs, scripts, commits, docs)
+2. What didn't work (honest account)
+3. What I'm working on next
+4. Blockers (anything you need from me or Nik)
+5. Brutalist videos posted — links to both
+6. Frictional log posted — yes/no
+7. Code pushed to project repo — yes/no + link
+
+Keep it under 200 words. I compile this into a team report for Nik every Friday.
+
+Tanmay`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-primary');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Monday Request', 2000);
+  });
+}
+
+function render() {
+  const label = weekLabel(state.weekOffset);
+  document.getElementById('week-display').textContent = label;
+  document.getElementById('header-week').textContent = label;
+  renderSummary();
+  renderGroups();
+}
+
+render();
+</script>
+</body>
+</html>
