@@ -260,9 +260,9 @@ Sprint file: `mycroft-sprint-status-nov12.xlsx` (shared via email Nov 13)
 - [x] **Dec 10 (Thu)** — REPORT.md corrected ✅ — 6/11 (not 7/12), Asavari = resigned
 - [ ] **Dec 10 (Thu)** — Send consolidated email to Nik (5 items: PR #409 + PR #93 + Nilay access + PR #16 + Asavari resigned)
 - [ ] **Dec 11 (Fri)** — PM Weekly Report to Nik — just the GitHub link to REPORT.md
-- [ ] **Dec 11 (Fri)** — Reply to Keya — publishing workflow expectations
-- [ ] **Dec 11 (Fri)** — Reply to Muskan — medical accommodation
-- [ ] **Dec 11 (Fri)** — Reply to Sanjana — confirm Milestone 1 demo scheduling
+- [x] **Dec 11 (Fri)** — Reply to Keya — publishing workflow expectations ✅ sent Dec 21 (late)
+- [x] **Dec 11 (Fri)** — Reply to Muskan — medical accommodation ✅ sent Dec 21 (late)
+- [x] **Dec 11 (Fri)** — Reply to Sanjana — confirm Milestone 1 demo scheduling ✅ sent Dec 21 (late)
 - [ ] **Dec 14** — Onboarding email to 10 incoming contributors (Akshay, Jainil, Vikhyat, Likhith, Keya, Anant, Gomathy, Boopesh, Usha, Sanjiv)
 - [ ] **Weekly team meeting** — calendar invite 3 weeks overdue. Simba explicitly asked.
 - [ ] **Dec 15** — SmartRecruiters ATS scraper
@@ -593,3 +593,30 @@ Plus: **direct GitHub link to Markdown renewal report** saved in `fellows/tanmay
 - SEVIS updated: ✅ ACTIVE POSTCOMPLETION, 1 Employer logged
 - DSO email: ✅ Resolved — SEVIS portal updated directly
 - OPT SEVP contact info: "Humanitarians AI Human Resources" / HR@Humanitarians.ai
+
+---
+
+### Dec 11–21, 2026 — Catch-up
+
+- [x] **Dec 21** — Replied to Nik: Friday office hours ✅ — acknowledged Fri 1 PM EST; missed Dec 18, attending this Friday; relaying pre-meeting report requirement to team
+- [x] **Dec 21** — Replied to Akshay Chavan ✅ — acknowledged 14 videos + 2 Brutalist; confirmed slides.html required going forward; following up Vikhyat/Likhith log sheet blocker
+- [x] **Dec 21** — Replied to Anjana Nambiar (Dec 13-19) ✅ — acknowledged backtesting + market-cap audit; flagged GNN/spillover coupling for FRICTIONAL.md
+- [x] **Dec 21** — Replied to Sanjana Alapati ✅ — BIE validation milestone (51/51 tests, 3/3 human labels); scheduled walkthrough
+- [x] **Dec 21** — Replied to Uday Sonawane ✅ — acknowledged PRs #628/#629; flagged Drive link public access check
+- [x] **Dec 21** — Replied to Keya Goswami ✅ — clarified publishing workflow testing scope; repo access follow-up with Nik; Friday office hours as interim check-in
+- [x] **Dec 21** — Replied to Nilay Raut (Dec 7-13) ✅ — acknowledged E' pilot + 74% finding; committed to video pre-approval; repo access follow-up with Nik
+- [x] **Dec 21** — Replied to Nik: PM handoff ✅ — Shilpa/Dev/Dhruv confirmed as IACON/Optimus/RL co-PMs
+- [x] **Dec 21** — Replied to Anjana Nambiar (Dec 7-11, delayed) ✅ — multi-task model + benchmarks; noted data leakage documentation
+- [x] **Dec 21** — Followed up with Nik on Nilay repo access ✅ — GitHub username NilayRaut, still on PR branch
+- [x] **Dec 21** — Replied to Muskan Khandelwal ✅ — acknowledged travel PDF; slides.html required; FRICTIONAL.md guidance during absence
+- [x] **Dec 21** — Weekly team meeting set ✅ — Mondays 11 AM EST starting Dec 28. All-hands email sent to full team.
+
+**Open as of Dec 21:**
+- [ ] **PM Weekly Report to Nik** — overdue since Dec 11
+- [ ] **Onboarding email to 10 incoming contributors** — overdue since Dec 14
+- [ ] **SmartRecruiters ATS scraper** — overdue since Dec 15
+- [ ] **PR #409** — tanmay-s folder STILL not merged to nikbearbrown/humanitarians-youtube main. Bump Nik.
+- [ ] **PR #11 (Ashby scraper)** — awaiting Nik review
+- [ ] **PR #10 (Email scraper)** — awaiting Nik review
+- [ ] **Tanmay own REPORT.md + FRICTIONAL.md + slides.html for Dec 13-19** — not yet written
+- [ ] **Jan 7** — Greenhouse + Lever scraper validation at scale
