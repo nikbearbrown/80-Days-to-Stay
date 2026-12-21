@@ -70,6 +70,26 @@ python3 scraper.py --input ../../../80_Days_CSV/mapped_student_employment_target
 
 ---
 
+### 3. SmartRecruiters ATS Scraper (`ATS_Scripts/scrapers/smartrecruiters/scraper.py`)
+
+**Branch:** `tanmay/feature-smartrecruiters-scraper`
+**PR:** [#12 on nikbearbrown/80-Days-to-Stay](https://github.com/nikbearbrown/80-Days-to-Stay/pull/12) — opened Dec 21, 2026
+**Status:** ✅ Built and pushed, awaiting Nik's review
+
+Hits SmartRecruiters' public Company Jobs API (no auth). Derives PascalCase slugs from company names, pages through all results with offset/limit=100, writes `sr_jobs.csv` (per-job) and `sr_summary.csv` (per-company). Supports `--resume`.
+
+**How to run:**
+```bash
+cd ATS_Scripts
+pip install -r requirements.txt
+python3 scrapers/smartrecruiters/scraper.py \
+    --input 80_Days_CSV/mapped_student_employment_targets_v3.csv --limit 20
+python3 scrapers/smartrecruiters/scraper.py \
+    --input 80_Days_CSV/mapped_student_employment_targets_v3.csv --resume
+```
+
+---
+
 ## Pipeline Position
 
 ```
@@ -144,7 +164,7 @@ Sprint file: `mycroft-sprint-status-nov12.xlsx` (shared via email Nov 13)
 | Ashby scraper | ✅ Built, PR open | Awaiting review |
 | Greenhouse scraper validation | Open | Scripts exist but untested at scale |
 | Lever scraper validation | Open | Same |
-| SmartRecruiters scraper | Open | Tier 1 |
+| SmartRecruiters scraper | ✅ Built, [PR #12](https://github.com/nikbearbrown/80-Days-to-Stay/pull/12) open | Tier 1 |
 | Workable scraper | Open | Tier 2 — Bharath has research |
 | BambooHR / JazzHR | Open | Tier 2 |
 | Workday scraper | Open | Tier 3 — hardest, JS-heavy |
@@ -211,7 +231,7 @@ Sprint file: `mycroft-sprint-status-nov12.xlsx` (shared via email Nov 13)
 - [x] **Frictional log Nov 16–22** — written + committed to 2026-11-16-pm-week2/FRICTIONAL.md ✅ (was already done as part of renewal Nov 23)
 - [x] **Frictional log Nov 23–29** — written + committed to 2026-11-23-pm-week3/FRICTIONAL.md ✅ Nov 24
 - [ ] **Weekly team meeting** — send calendar invite to all 8+ contributors
-- [ ] **Dec 15** — SmartRecruiters ATS scraper
+- [x] **Dec 21** — SmartRecruiters ATS scraper built + PR #12 opened to nikbearbrown/80-Days-to-Stay ✅
 - [ ] **Jan 7** — Greenhouse + Lever scraper validation at scale
 - [x] **Dec 3** — Replied to Anjana Nambiar ✅ — slides.html format guidance sent (5–7 slides, HTML, keyboard nav, reference tanmay-s folder)
 - [x] **Dec 3** — Replied to Tanmay Vivek Kulkarni ✅ — acknowledged PRs #90, #94, #97 merged; affirmed What-If Simulation Agent plan; Friday EOD check-in
@@ -265,7 +285,7 @@ Sprint file: `mycroft-sprint-status-nov12.xlsx` (shared via email Nov 13)
 - [x] **Dec 11 (Fri)** — Reply to Sanjana — confirm Milestone 1 demo scheduling ✅ sent Dec 21 (late)
 - [ ] **Dec 14** — Onboarding email to 10 incoming contributors (Akshay, Jainil, Vikhyat, Likhith, Keya, Anant, Gomathy, Boopesh, Usha, Sanjiv)
 - [ ] **Weekly team meeting** — calendar invite 3 weeks overdue. Simba explicitly asked.
-- [ ] **Dec 15** — SmartRecruiters ATS scraper
+- [x] **Dec 21** — SmartRecruiters ATS scraper built + PR #12 opened to nikbearbrown/80-Days-to-Stay ✅
 
 **Frictional PM Week 1 Compliance (Dec 7–10):**
 | Contributor | Report | Links | Slides | Frictional Log |
@@ -614,9 +634,9 @@ Plus: **direct GitHub link to Markdown renewal report** saved in `fellows/tanmay
 **Open as of Dec 21:**
 - [ ] **PM Weekly Report to Nik** — overdue since Dec 11
 - [ ] **Onboarding email to 10 incoming contributors** — overdue since Dec 14
-- [ ] **SmartRecruiters ATS scraper** — overdue since Dec 15
+- [x] **SmartRecruiters ATS scraper** — built Dec 21 ✅ — [PR #12](https://github.com/nikbearbrown/80-Days-to-Stay/pull/12) opened + bumped for review
 - [ ] **PR #409** — tanmay-s folder STILL not merged to nikbearbrown/humanitarians-youtube main. Bump Nik.
-- [ ] **PR #11 (Ashby scraper)** — awaiting Nik review
-- [ ] **PR #10 (Email scraper)** — awaiting Nik review
+- [ ] **PR #11 (Ashby scraper)** — bumped Dec 21, awaiting Nik review
+- [ ] **PR #10 (Email scraper)** — bumped Dec 21, awaiting Nik review
 - [ ] **Tanmay own REPORT.md + FRICTIONAL.md + slides.html for Dec 13-19** — not yet written
 - [ ] **Jan 7** — Greenhouse + Lever scraper validation at scale
